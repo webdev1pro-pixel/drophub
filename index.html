@@ -175,6 +175,38 @@ h2{font-size:clamp(24px,6vw,38px);margin-bottom:4px}
 }
 @media(prefers-reduced-motion:reduce){.hangItem .sway{animation:none}.hangItem:hover img,.hangItem:active img,.hangItem.grabbed img{transform:none}}
 </style>
+
+<style>
+/* UX benchmark 2026-12-21: ثقة عند نقطة القرار، ملخص طلب، بيانات توصيل اختيارية */
+.trustRow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.trustRow span{flex:0 0 auto;border:2px solid var(--ink);background:var(--card);padding:5px 12px;font-size:13px;border-radius:999px;box-shadow:3px 3px 0 rgba(28,28,28,.9)}
+[data-theme=dark] .trustRow span{box-shadow:3px 3px 0 rgba(0,0,0,.95)}
+.resultCount{font-size:13px;opacity:.8;margin:-4px 0 8px}
+.steps{display:flex;gap:6px;margin:10px 0 14px}
+.steps span{flex:1;text-align:center;font-size:12px;padding:6px 2px;border:2px solid var(--ink);background:var(--card);border-radius:999px;box-shadow:2px 2px 0 rgba(28,28,28,.85)}
+.steps span.on{background:var(--lime);color:#111;font-weight:700}
+.summary{border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:12px;margin:12px 0;box-shadow:4px 4px 0 rgba(28,28,28,.9)}
+[data-theme=dark] .summary{box-shadow:4px 4px 0 rgba(0,0,0,.95)}
+.summary div{display:flex;justify-content:space-between;font-size:15px;padding:3px 0}
+.summary .grand{border-top:2px dashed var(--ink);margin-top:6px;padding-top:8px;font-size:19px;font-weight:700}
+.summary .note{font-size:13px;opacity:.85;display:block}
+.coFields{display:grid;gap:8px;margin:12px 0}
+.coFields label{font-size:14px}
+.coFields input,.coFields textarea{width:100%;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:11px 12px;font-size:16px;border-radius:10px;box-shadow:3px 3px 0 rgba(28,28,28,.85);min-height:48px}
+.coFields textarea{min-height:64px;resize:vertical}
+.stickyBuy{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;margin-top:14px;border-top:2px solid var(--ink)}
+.askBtn{width:100%;background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:11px;font-size:16px;cursor:pointer;border-radius:10px;box-shadow:3px 3px 0 rgba(28,28,28,.9);min-height:48px;margin-top:10px}
+.faq details{border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:4px 4px 0 rgba(28,28,28,.9)}
+[data-theme=dark] .faq details{box-shadow:4px 4px 0 rgba(0,0,0,.95)}
+.faq summary{cursor:pointer;font-size:16px;min-height:28px}
+.faq p{font-size:15px;margin-top:8px;line-height:1.7}
+.toast{position:fixed;bottom:92px;inset-inline:0;margin:auto;width:fit-content;max-width:92vw;background:var(--ink);color:#FFF6E5;border:2px solid var(--ink);padding:10px 20px;border-radius:999px;font-size:15px;z-index:50;opacity:0;pointer-events:none;transform:translateY(10px);transition:.25s;box-shadow:4px 4px 0 rgba(28,28,28,.5)}
+[data-theme=dark] .toast{background:var(--lime);color:#111}
+.toast.show{opacity:1;transform:none}
+.cartbar button.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.cartbar button.bump{animation:none}}
+</style>
 </head>
 <body>
 <div class="trial">متجر تجريبي — منتجات وأسعار للعرض</div>
@@ -199,14 +231,22 @@ h2{font-size:clamp(24px,6vw,38px);margin-bottom:4px}
       <option value="name">الاسم</option>
     </select>
   </div>
+  <div class="trustRow" aria-label="مميزات الشراء"><span>الدفع عند الاستلام</span><span>تأكيد الطلب واتساب قبل الشحن</span><span>الشحن يُؤكد معاك قبل الإرسال</span><span>من غير حساب أو تسجيل</span></div>
   <div class="cats" id="cats"></div>
+  <p class="resultCount" id="resultCount" aria-live="polite"></p>
   <div class="grid" id="grid"></div>
   <section id="how" style="margin-top:44px">
     <h2>إزاي بنشتغل؟</h2>
     <p class="sub">١) اختار منتجاتك وضيفها للطلب. ٢) أكّد طلبك واتساب. ٣) ادفع عند الاستلام بعد تأكيد الطلب والشحن معاك. توريد من موردين مصريين، وتوصيل لحد باب البيت.</p>
+    <div class="faq">
+      <details><summary>الدفع إزاي؟</summary><p>الدفع عند الاستلام. بنأكد الطلب والشحن معاك واتساب قبل الإرسال، ومفيش دفع مقدم.</p></details>
+      <details><summary>الشحن بكام وبيوصل إمتى؟</summary><p>الشحن ومدة التوصيل بيتأكدوا معاك واتساب حسب محافظتك قبل ما نشحن، عشان مفيش مفاجآت في السعر.</p></details>
+      <details><summary>أطلب إزاي؟</summary><p>ضيف المنتجات للسلة، واكتب بيانات التوصيل لو حابب، ودوس إتمام الطلب. هتفتح رسالة واتساب جاهزة بطلبك، ابعتها وبس.</p></details>
+    </div>
   </section>
 </main>
 <div class="cartbar"><span id="cartInfo" style="cursor:pointer">سلتك فاضية</span><button id="checkout">السلة</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="نافذة المتجر"><div class="sheet" id="sheet"></div></div>
 <script src="config.js"></script>
 <script>
@@ -240,6 +280,7 @@ function render(){
   if(s==="priceAsc")list.sort((a,b)=>a.price-b.price);
   if(s==="priceDesc")list.sort((a,b)=>b.price-a.price);
   if(s==="name")list.sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+  document.getElementById('resultCount').textContent=list.length?`عرض ${list.length} منتج${cat!=='الكل'?' في '+cat:''}`:'';
   grid.innerHTML=list.length?list.map((p,i)=>p.category==="الملابس"?hangHtml(p,i):`
    <article class="card" style="animation-delay:${i*60}ms">
     <div class="ph" onclick="openP('${p.id}')"><img loading="lazy" decoding="async" width="640" height="640" src="${p.img}" alt="${p.name}"></div>
@@ -283,6 +324,8 @@ function add(id,btn){
   cart[key].qty+=sel[id].qty;
   updateCart();
   if(btn){const t=btn.textContent;btn.textContent='اتضافت ✓';setTimeout(()=>btn.textContent=t,1200)}
+  const toast=document.getElementById('toast');const pp=C.products.find(x=>x.id===id);toast.textContent=`اتضافت: ${pp.name} — سلتك ${cartTotal()} جنيه`;toast.classList.add('show');clearTimeout(window._toastT);window._toastT=setTimeout(()=>toast.classList.remove('show'),2200);
+  const cb=document.getElementById('checkout');cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')
 }
 function cartCount(){return Object.values(cart).reduce((a,i)=>a+i.qty,0)}
 function cartTotal(){return Object.values(cart).reduce((a,i)=>a+C.products.find(p=>p.id===i.id).price*i.qty,0)}
@@ -303,10 +346,22 @@ function openCart(){
   document.getElementById('sheet').innerHTML=`
    <button class="close" onclick="closeM()">×</button>
    <h2>سلة الطلب</h2>
-   <p class="sub">راجع اللي ضفته، عدّل الكمية أو احذف، وبعدين أكّد الإرسال.</p>
+   <div class="steps"><span class="on">١ · راجع السلة</span><span>٢ · بيانات التوصيل</span><span>٣ · تأكيد واتساب</span></div>
    ${body}
-   ${items.length?`<p class="cartTotal">الإجمالي: ${cartTotal()} جنيه</p>
-   <button class="add" onclick="sendOrder()">إتمام الطلب وإرساله واتساب</button>`:''}`;
+   ${items.length?`<div class="summary">
+     <div><span>المنتجات (${cartCount()} قطعة)</span><b>${cartTotal()} جنيه</b></div>
+     <div><span>الشحن</span><b>يُؤكد واتساب</b></div>
+     <div class="grand"><span>تدفع عند الاستلام</span><b>${cartTotal()} جنيه + الشحن</b></div>
+     <span class="note">مفيش دفع دلوقتي، وبنأكد الطلب والشحن معاك قبل الإرسال.</span>
+   </div>
+   <div class="coFields">
+     <label>الاسم <input id="coName" autocomplete="name" placeholder="اسمك (اختياري)"></label>
+     <label>المحافظة والمنطقة <input id="coArea" autocomplete="address-level1" placeholder="مثال: القاهرة — مدينة نصر (اختياري)"></label>
+     <label>العنوان وعلامة مميزة <textarea id="coAddr" autocomplete="street-address" placeholder="الشارع، العمارة، الدور، علامة قريبة (اختياري)"></textarea></label>
+   </div>
+   <button class="add" onclick="sendOrder()">إتمام الطلب وإرساله واتساب</button>
+   <p class="note" style="font-size:13px;opacity:.85;margin-top:8px">بياناتك بتروح في رسالة الطلب بس، ومش بتتخزن عندنا.</p>`
+   :`<button class="add" onclick="closeM();document.getElementById('shop').scrollIntoView({behavior:'smooth'})">تصفح المنتجات</button>`}`;
   document.getElementById('modal').classList.add('open');
 }
 function cartQty(key,d){cart[key].qty+=d;if(cart[key].qty<1)delete cart[key];updateCart();openCart()}
@@ -315,7 +370,9 @@ function sendOrder(){
   const items=Object.values(cart);
   if(!items.length)return;
   const lines=items.map(i=>{const p=C.products.find(x=>x.id===i.id);return `• ${p.name}${i.color?` — ${i.color}`:''}${i.size?` — مقاس ${i.size}`:''} × ${i.qty} = ${p.price*i.qty} جنيه`});
-  const msg=`طلب جديد من متجر DropHub التجريبي:\n${lines.join('\n')}\nالإجمالي: ${cartTotal()} جنيه\nالدفع عند الاستلام، والشحن يُؤكد قبل الإرسال.`;
+  const val=id=>{const el=document.getElementById(id);return el?el.value.trim():''};
+  const who=[val('coName')?`الاسم: ${val('coName')}`:'',val('coArea')?`المحافظة والمنطقة: ${val('coArea')}`:'',val('coAddr')?`العنوان: ${val('coAddr')}`:''].filter(Boolean);
+  const msg=`طلب جديد من متجر DropHub التجريبي:\n${lines.join('\n')}\nالإجمالي: ${cartTotal()} جنيه + الشحن\nالدفع عند الاستلام، والشحن يُؤكد قبل الإرسال.${who.length?'\n'+who.join('\n'):''}`;
   window.open(`https://wa.me/${C.whatsappNumber}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
 }
 function openP(id){
@@ -330,10 +387,12 @@ function openP(id){
    <p class="desc" style="font-size:18px">${DESC[p.id]||''}</p>
    <span class="rate">لا تقييمات بعد — التقييم بعد طلب مؤكد ومستلم</span>
    <p style="font-size:24px;margin:10px 0">${p.price} جنيه</p>
-   ${sizesHtml(p)}
-   <div class="buyRow">${qtyHtml(p)}<button class="add" onclick="add('${p.id}',this);closeM()">أضف</button></div>`;
+   <div class="stickyBuy">${sizesHtml(p)}
+   <div class="buyRow">${qtyHtml(p)}<button class="add" onclick="add('${p.id}',this);closeM()">أضف — ${p.price} جنيه</button></div>
+   <button class="askBtn" onclick="askProduct('${p.id}')">اسأل عن المنتج واتساب</button></div>`;
   document.getElementById('modal').classList.add('open');
 }
+function askProduct(id){const p=C.products.find(x=>x.id===id);const msg=`أهلًا DropHub، عندي سؤال عن: ${p.name} (${p.price} جنيه)`;window.open(`https://wa.me/${C.whatsappNumber}?text=${encodeURIComponent(msg)}`,'_blank','noopener')}
 function closeM(){document.getElementById('modal').classList.remove('open')}
 document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeM()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
